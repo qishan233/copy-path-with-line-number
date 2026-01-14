@@ -2,6 +2,12 @@
 
 All notable changes to the "copy-path-with-line-number" extension will be documented in this file.
 
+## [0.0.8] - 2026-01-13
+
+### Added
+
+- Add configurable format patterns for path and line output via `format.pathPattern` and `format.pathLinePattern` settings.
+
 ## [0.0.7] - 2025-01-29
 
 - Remove gif images from repository to reduce this size of this extension.
