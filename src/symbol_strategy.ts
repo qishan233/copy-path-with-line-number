@@ -1,12 +1,14 @@
 import path from "path";
 import { workspace } from "vscode";
-import { DefaultRangeConnector, DefaultRangeSeparator, DefaultPathSeparator } from "./const";
+import { DefaultRangeConnector, DefaultRangeSeparator, DefaultPathSeparator, DefaultPathPattern, DefaultPathLinePattern } from "./const";
 
 
 export {
     ISymbolStrategy,
     ISymbolStrategyFactory,
     GetSymbolStrategyFactory,
+    IFormatPatternStrategy,
+    GetFormatPatternStrategy,
 };
 
 interface ISymbolStrategy {
@@ -143,4 +145,29 @@ const df = new DefaultSymbolStrategyFactory();
 
 function GetSymbolStrategyFactory(): ISymbolStrategyFactory {
     return cf;
+}
+
+interface IFormatPatternStrategy {
+    formatPath(path: string): string;
+    formatPathLine(path: string, line: string): string;
+}
+
+class ConfigurableFormatPatternStrategy implements IFormatPatternStrategy {
+    formatPath(filePath: string): string {
+        var config = workspace.getConfiguration('copyPathWithLineNumber');
+        var pattern = config.get<string>("format.pathPattern") || DefaultPathPattern;
+        return pattern.replace('{path}', filePath);
+    }
+
+    formatPathLine(filePath: string, line: string): string {
+        var config = workspace.getConfiguration('copyPathWithLineNumber');
+        var pattern = config.get<string>("format.pathLinePattern") || DefaultPathLinePattern;
+        return pattern.replace('{path}', filePath).replace('{line}', line);
+    }
+}
+
+const formatPatternStrategy = new ConfigurableFormatPatternStrategy();
+
+function GetFormatPatternStrategy(): IFormatPatternStrategy {
+    return formatPatternStrategy;
 }

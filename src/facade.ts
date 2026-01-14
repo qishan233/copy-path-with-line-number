@@ -1,5 +1,6 @@
 import { Uri, window, workspace, env } from 'vscode';
 import { UriResolverFactory, LineInfoMakerFactory, IUriResolver, ILineInfoMaker } from './resolver_decorator';
+import { GetFormatPatternStrategy, IFormatPatternStrategy } from './symbol_strategy';
 
 async function DoCopy(command: CopyCommandType, uri: Uri) {
 
@@ -43,10 +44,12 @@ class ConcreteCopyCommand implements Command {
     uriResolver: IUriResolver;
     lineInfoMaker: ILineInfoMaker | null;
     needLineInfo: boolean;
+    formatPatternStrategy: IFormatPatternStrategy;
 
     constructor(absolutePath: boolean, needLineInfo: boolean) {
         this.uriResolver = UriResolverFactory.CreateUriResolver(absolutePath);
         this.needLineInfo = needLineInfo;
+        this.formatPatternStrategy = GetFormatPatternStrategy();
 
         if (needLineInfo) {
             this.lineInfoMaker = LineInfoMakerFactory.CreateLineInfoMaker();
@@ -57,9 +60,9 @@ class ConcreteCopyCommand implements Command {
 
     async Execute(uri: Uri): Promise<string> {
         if (this.needLineInfo && this.lineInfoMaker !== null) {
-            let res = this.getPath(uri);
-            res += ":" + this.lineInfoMaker.GetLineInfo();
-            return res;
+            let filePath = this.getPath(uri);
+            let lineInfo = this.lineInfoMaker.GetLineInfo();
+            return this.formatPatternStrategy.formatPathLine(filePath, lineInfo);
         }
 
         return this.getPaths(uri);
@@ -70,9 +73,9 @@ class ConcreteCopyCommand implements Command {
     }
 
     async getPaths(uri: Uri): Promise<string> {
-        var res = await this.uriResolver.GetPaths(uri);
-
-        return res.join('\n');
+        var paths = await this.uriResolver.GetPaths(uri);
+        var formattedPaths = paths.map(p => this.formatPatternStrategy.formatPath(p));
+        return formattedPaths.join('\n');
     }
 }
 
