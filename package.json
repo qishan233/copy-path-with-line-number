@@ -2,7 +2,7 @@
   "name": "copy-path-with-line-number",
   "displayName": "copy-path-with-line-number",
   "description": "copy absolute or relative path with current line number or selected lines range info in editor context",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "icon": "images/icon.png",
   "publisher": "qishan233",
   "license": "SEE LICENSE IN LICENSE.md",
@@ -161,6 +161,16 @@
           "type": "boolean",
           "default": true,
           "description": "%configuration.description.copied.show.message%"
+        },
+        "copyPathWithLineNumber.format.pathPattern": {
+          "type": "string",
+          "default": "{path}",
+          "description": "Format pattern for path-only copies. Use {path} as placeholder. Example: @{path}"
+        },
+        "copyPathWithLineNumber.format.pathLinePattern": {
+          "type": "string",
+          "default": "{path}:{line}",
+          "description": "Format pattern for path with line number. Use {path} and {line} as placeholders. Example: @{path}#L{line}"
         }
       }
     }
